@@ -206,6 +206,21 @@ class ActionsCheck < Minitest::Test
     end
   end
 
+  def test_release_workflows_export_published_tag_and_digest
+    expected = {
+      'release-rc-go.yml' => ['jobs.prepare.outputs.tag', 'jobs.build.outputs.digest'],
+      'release-rc-nextjs.yml' => ['jobs.prepare.outputs.tag', 'jobs.build.outputs.digest'],
+      'release-go.yml' => ['jobs.release.outputs.tag', 'jobs.release.outputs.digest'],
+      'release-next.yml' => ['jobs.prepare.outputs.final-tag', 'jobs.promote.outputs.digest']
+    }
+    expected.each do |file, (tag, digest)|
+      workflow = load_yaml(File.join(ROOT, '.github/workflows', file))
+      outputs = workflow.fetch(true).fetch('workflow_call').fetch('outputs')
+      assert_equal '$' + "{{ #{tag} }}", outputs.fetch('tag').fetch('value'), file
+      assert_equal '$' + "{{ #{digest} }}", outputs.fetch('digest').fetch('value'), file
+    end
+  end
+
   def test_workflows_keep_jobs_and_reference_remote_actions
     expected = {
       'release-rc-nextjs.yml' => {

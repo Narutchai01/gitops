@@ -16,6 +16,14 @@ on:
         required: true
         type: string
 
+    outputs:
+      tag:
+        description: Production release tag
+        value: ${{ jobs.release.outputs.tag }}
+      digest:
+        description: Verified production image digest
+        value: ${{ jobs.release.outputs.digest }}
+
 permissions:
   contents: write
   packages: write
