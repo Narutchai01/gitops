@@ -2,6 +2,13 @@ name: Release Candidate Next.js
 
 on:
   workflow_call:
+    outputs:
+      tag:
+        description: Release candidate tag
+        value: ${{ jobs.prepare.outputs.tag }}
+      digest:
+        description: Built image digest
+        value: ${{ jobs.build.outputs.digest }}
 
 permissions:
   contents: write
